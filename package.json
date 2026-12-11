@@ -1,0 +1,14 @@
+{
+  "name": "atlas",
+  "private": true,
+  "version": "3.2.0",
+  "type": "module",
+  "description": "KI-App wie ChatGPT/Claude für lokale Ollama-Modelle: Chat, Websuche, Obsidian-Vault, Humanizer",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node tests/core.test.mjs && node tests/tools.test.mjs && node tests/pc.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

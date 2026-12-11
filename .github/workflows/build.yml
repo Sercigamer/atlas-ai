@@ -1,0 +1,47 @@
+# Atlas ist reines JavaScript (Node + Browser), es muss nichts kompiliert werden.
+# Push auf main -> Tests. Tag v* -> zusätzlich ein Release mit ZIP zum Herunterladen.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax
+        run: |
+          node --check server/server.js
+          node --check server/agent.js
+          node --check server/tools.js
+          node --check server/pc.js
+          node --check ui/app.js
+
+      - name: Tests
+        run: npm test
+
+      - name: ZIP bauen
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $name = "Atlas-$($env:GITHUB_REF_NAME).zip"
+          Compress-Archive -Path server, ui, Atlas.vbs, "Atlas (mit Log).bat", Startmenue-Eintrag.bat, package.json, README.md -DestinationPath $name
+          echo "ZIP=$name" >> $env:GITHUB_ENV
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP }}

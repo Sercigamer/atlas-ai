@@ -1,0 +1,4 @@
+{
+  "type": "commonjs",
+  "description": "Die Dateien hier sind Browser-Skripte; für Node-Tests als CommonJS laden."
+}
